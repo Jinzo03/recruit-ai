@@ -15,10 +15,16 @@ _To write, day by day._
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # fill GOOGLE_API_KEY and GEMINI_MODEL
+cp .env.example .env   # paste your Google AI Studio Gemini API key into GOOGLE_API_KEY
 python scripts/extract.py cv data/cvs/your_cv.pdf
 pytest
 ```
+
+Gemini extraction uses `gemini-4-hydrogen` by default. If a request fails, it
+tries the free-tier `gemini-3.8-flash` and then `gemini-3.5-flash-lite` models.
+Configure the primary model with `GEMINI_MODEL` and the comma-separated
+fallback order with `GEMINI_FALLBACK_MODELS` in `.env`. Free-tier availability
+and quotas depend on the Google AI Studio project.
 
 ## 5. Screenshots / demo video
 _To add._

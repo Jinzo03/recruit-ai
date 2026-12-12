@@ -4,7 +4,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel
 
 from .config import settings
-from .llm import get_llm
+from .llm import get_structured_llm
 from .schemas import CandidateProfile, JobProfile
 from .validators import validate_candidate, validate_job
 
@@ -22,7 +22,7 @@ def build_extraction_graph(
     validator: Callable[[BaseModel, str], List[str]],
 ):
     """Extract -> validate -> (retry with feedback | finish)."""
-    llm = get_llm().with_structured_output(schema)
+    llm = get_structured_llm(schema)
 
     def extract(state: ExtractState):
         feedback = ""
