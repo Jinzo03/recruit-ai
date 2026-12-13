@@ -33,7 +33,7 @@ class Education(BaseModel):
     evidence: str = Field(default="", description="Exact CV quote supporting this education entry, if available")
 
 
-class CandidateProfile(BaseModel):
+class Chttps://github.com/Jinzo03/recruit-ai/pull/1/conflict?name=src%252Frecruit%252Fschemas.py&ancestor_oid=8831db5add70c757fdc99ff7a3c94dffd33c8f0d&base_oid=f1628e54c5f8e54df03432e9149e28820ef4113b&head_oid=38139313508a45ba83b62dc88286516190470d50andidateProfile(BaseModel):
     full_name: str = ""
     email: str = ""
     summary: str = ""
@@ -63,3 +63,17 @@ class JobProfile(BaseModel):
     requirements: List[JobRequirement] = Field(default_factory=list)
     languages: List[str] = Field(default_factory=list)
     min_years_experience: Optional[float] = None
+
+class Skill(BaseModel):
+    name: str
+    category: Literal["technical", "tool", "soft", "language", "domain"] = "technical"
+    source: Literal["skills_list", "project", "experience", "education", "other"] = "skills_list"
+    evidence: str = Field(description="Exact line from the document that proves this skill")
+
+class Project(BaseModel):
+    name: str
+    period: str = ""
+    technologies: List[str] = Field(default_factory=list)
+    summary: str = ""
+    evidence: str = Field(description="Exact line from the CV where this project is described")
+
