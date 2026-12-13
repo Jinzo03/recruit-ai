@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .venv/
+.venv312/
+.uv-cache/
 chroma_db/
 data/cvs/*
 data/offers/*
