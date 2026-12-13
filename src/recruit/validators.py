@@ -25,6 +25,9 @@ def validate_candidate(profile: CandidateProfile, source_text: str) -> List[str]
             + ", ".join(ungrounded[:8])
             + ". Copy the evidence verbatim or remove the skill."
         )
+    bad_projects = [p.name for p in profile.projects if not _in_source(p.evidence, source)]
+    if bad_projects:
+        issues.append("These projects have evidence that is not verbatim from the CV: " + ", ".join(bad_projects))
     return issues
 
 

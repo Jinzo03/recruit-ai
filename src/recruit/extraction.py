@@ -58,9 +58,13 @@ def build_extraction_graph(
 
 
 CV_PROMPT = (
-    "You are a CV analysis agent. Extract a structured candidate profile from the CV. "
-    "Only include skills that the CV actually supports. For every skill, 'evidence' must be an exact "
-    "phrase copied from the CV. Do not invent anything. Estimate total_years_experience from the dates."
+    "You are a CV analysis agent. Extract a structured candidate profile. "
+    "Extract every project listed as a Project, with its technologies and period. "
+    "For each skill, if it appears both in a skills list and in a project or experience line, "
+    "use the project or experience line as evidence and set source accordingly, because it proves use. "
+    "Use source='skills_list' only when the skill appears nowhere else. "
+    "All evidence must be copied verbatim from the CV. Do not invent anything. "
+    "total_years_experience counts only paid or internship work, not academic projects."
 )
 
 JOB_PROMPT = (
