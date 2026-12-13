@@ -23,12 +23,14 @@ class Experience(BaseModel):
     organization: str = ""
     duration_months: Optional[float] = Field(default=None, description="Approximate duration in months, if stated")
     summary: str = ""
+    evidence: str = Field(default="", description="Exact CV quote supporting this experience, if available")
 
 
 class Education(BaseModel):
     degree: str
     institution: str = ""
     year: Optional[str] = None
+    evidence: str = Field(default="", description="Exact CV quote supporting this education entry, if available")
 
 
 class CandidateProfile(BaseModel):
