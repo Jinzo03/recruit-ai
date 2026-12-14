@@ -61,7 +61,7 @@ def _evidence_source(profile: CandidateProfile) -> str:
     quotes.extend(project.evidence for project in profile.projects)
     quotes.extend(experience.evidence for experience in profile.experiences)
     quotes.extend(education.evidence for education in profile.education)
-    return "\\n".join(quote for quote in quotes if quote.strip())
+    return "\n".join(quote for quote in quotes if quote.strip())
 
 
 def build_candidate_index(
