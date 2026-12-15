@@ -81,21 +81,29 @@ JOB_PROMPT = (
 )
 
 
-def analyze_cv(text: str) -> CandidateProfile:
+def analyze_cv_detailed(text: str) -> tuple[CandidateProfile, int]:
     app = build_extraction_graph(CandidateProfile, CV_PROMPT, validate_candidate)
     out = app.invoke({"source_text": text, "result": None, "issues": [], "attempts": 0})
     if out["result"] is None or out["issues"]:
         raise RuntimeError(
             f"CV extraction failed validation after {out['attempts']} attempt(s): {out['issues']}"
         )
-    return out["result"]
+    return out["result"], out["attempts"]
 
 
-def analyze_job(text: str) -> JobProfile:
+def analyze_cv(text: str) -> CandidateProfile:
+    return analyze_cv_detailed(text)[0]
+
+
+def analyze_job_detailed(text: str) -> tuple[JobProfile, int]:
     app = build_extraction_graph(JobProfile, JOB_PROMPT, validate_job)
     out = app.invoke({"source_text": text, "result": None, "issues": [], "attempts": 0})
     if out["result"] is None or out["issues"]:
         raise RuntimeError(
             f"Job extraction failed validation after {out['attempts']} attempt(s): {out['issues']}"
         )
-    return out["result"]
+    return out["result"], out["attempts"]
+
+
+def analyze_job(text: str) -> JobProfile:
+    return analyze_job_detailed(text)[0]
