@@ -4,7 +4,7 @@ Course project for the Advanced AI module. This prototype helps a reviewer compa
 
 ## Objectives
 
-- Extract structured candidate and job profiles from PDF, DOCX, TXT, and Markdown documents.
+- Extract structured candidate and job profiles from PDF (PyMuPDF), DOCX, TXT, and Markdown documents. PDF extraction uses PyMuPDF's native text extraction; scanned/image-only PDFs require OCR or a searchable-text version.
 - Compare candidates to job requirements using Gemini embeddings, Chroma retrieval, and structured LLM assessments.
 - Ground every met/partial match claim in a CV quote and display the corresponding offer quote.
 - Rank candidates, explain evidence gaps, and provide follow-up interview questions.
