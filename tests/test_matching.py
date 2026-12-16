@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from recruit.matching import _chunks, _evidence_source, score_assessments  # noqa: E402
+from recruit.matching import _chunks, _evidence_source, build_candidate_index, score_assessments  # noqa: E402
 from recruit.schemas import CandidateProfile, Experience, JobRequirement, Project, Skill  # noqa: E402
 from recruit.matching import MatchAssessment  # noqa: E402
 
@@ -28,6 +28,27 @@ def test_generated_experience_summary_is_not_indexed_as_cv_evidence():
     assert len(chunks) == 1
     assert "Worked as engineer at Acme" in chunks[0][1]
     assert "Led a team of ten" not in _evidence_source(profile)
+
+
+def test_candidate_display_id_with_space_indexes_and_filters_in_chroma():
+    class DeterministicEmbeddings:
+        def embed_documents(self, texts):
+            return [[float(len(text)), 1.0] for text in texts]
+
+        def embed_query(self, text):
+            return [float(len(text)), 1.0]
+
+    profile = CandidateProfile(
+        skills=[Skill(name="Python", evidence="Built Python APIs")]
+    )
+    store = build_candidate_index(profile, "Candidate A", embeddings=DeterministicEmbeddings())
+    try:
+        assert store._collection.name.startswith("candidate_candidate_a_")
+        docs = store.similarity_search("Python APIs", k=1, filter={"candidate_id": "Candidate A"})
+        assert docs
+        assert docs[0].metadata["candidate_id"] == "Candidate A"
+    finally:
+        store.delete_collection()
 
 
 def test_weighted_score_honors_verdict_and_requirement_kind():

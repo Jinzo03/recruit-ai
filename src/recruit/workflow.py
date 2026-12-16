@@ -8,6 +8,7 @@ from time import perf_counter
 from typing import Callable, NotRequired, TypedDict
 
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel
@@ -41,6 +42,25 @@ class RecruitmentState(TypedDict, total=False):
     gaps: dict[str, list]
     report: str
     trace: list[dict]
+
+
+def _default_checkpointer():
+    # LangGraph checkpoints Pydantic values used by the extraction/review states. Explicitly
+    # whitelist only the project models we intentionally serialize; avoid future strict-msgpack failures.
+    schema_types = ("Skill", "Project", "Experience", "Education", "CandidateProfile", "JobRequirement", "JobProfile")
+    matching_types = ("MatchAssessment", "RequirementMatch", "CandidateMatch")
+    allowed_types = [
+        (module, name)
+        for module, names in (
+            ("src.recruit.schemas", schema_types),
+            ("recruit.schemas", schema_types),
+            ("src.recruit.matching", matching_types),
+            ("recruit.matching", matching_types),
+        )
+        for name in names
+    ] + [(module, "RequirementGap") for module in ("src.recruit.gaps", "recruit.gaps")]
+    serde = JsonPlusSerializer(allowed_msgpack_modules=allowed_types)
+    return MemorySaver(serde=serde)
 
 
 def _model(value, model_type):
@@ -181,7 +201,13 @@ def build_recruitment_graph(
         matches = {}
         for candidate_id, profile in state["anonymized_profiles"].items():
             store = index_builder(profile, candidate_id)
-            matches[candidate_id] = matcher(candidate_id, profile, state["job_profile"], store)
+            try:
+                matches[candidate_id] = matcher(candidate_id, profile, state["job_profile"], store)
+            finally:
+                # Each index is run-scoped; avoid stale CV chunks carrying into a later run.
+                cleanup = getattr(store, "delete_collection", None)
+                if callable(cleanup):
+                    cleanup()
         return {"matches": matches}
 
     def rank_fn(state: RecruitmentState):
@@ -250,7 +276,7 @@ def build_recruitment_graph(
     graph.add_edge("ranker", "gap_advisor")
     graph.add_edge("gap_advisor", "report_generator")
     graph.add_edge("report_generator", END)
-    return graph.compile(checkpointer=checkpointer or MemorySaver())
+    return graph.compile(checkpointer=checkpointer or _default_checkpointer())
 
 
 def run_recruitment(

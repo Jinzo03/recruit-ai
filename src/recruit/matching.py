@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import uuid
 from typing import Literal, Sequence
 
 from langchain_chroma import Chroma
@@ -72,8 +73,10 @@ def build_candidate_index(
     embeddings=None,
 ):
     """Create a Chroma collection for one candidate. Embeddings are injectable for offline tests."""
-    if not candidate_id or not re.fullmatch(r"[A-Za-z0-9_-]+", candidate_id):
-        raise ValueError("candidate_id may contain only letters, digits, underscores, and hyphens")
+    # Candidate aliases shown in the UI intentionally contain spaces (e.g. "Candidate A").
+    # Preserve that ID in metadata, but never interpolate it directly into Chroma's name rules.
+    if not candidate_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,63}", candidate_id):
+        raise ValueError("candidate_id must be a short display ID using letters, digits, spaces, '_' or '-'")
     records = _chunks(profile)
     if not records:
         raise ValueError("Candidate profile has no indexable skills, projects, experience, or education")
@@ -81,11 +84,13 @@ def build_candidate_index(
         model=settings.embedding_model,
         google_api_key=settings.google_api_key,
     )
+    collection_slug = re.sub(r"[^A-Za-z0-9_-]+", "_", candidate_id).strip("_-").lower() or "candidate"
+    collection_name = f"candidate_{collection_slug[:32]}_{uuid.uuid4().hex[:12]}"
     return Chroma.from_texts(
         texts=[text for _, text in records],
         embedding=embedding_function,
         metadatas=[{"candidate_id": candidate_id, "source": source} for source, _ in records],
-        collection_name=f"candidate_{candidate_id}",
+        collection_name=collection_name,
         persist_directory=persist_directory,
     )
 
