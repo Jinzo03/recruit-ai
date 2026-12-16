@@ -90,7 +90,7 @@ def _show_review(app, snapshot, config):
     edited_job_rows = st.data_editor(
         _requirements_table(state["job_profile"]),
         num_rows="dynamic",
-        use_container_width=True,
+        width="stretch",
         key="job_requirements_editor",
         column_config={"kind": st.column_config.SelectboxColumn(options=["must_have", "nice_to_have"])},
     )
@@ -100,7 +100,7 @@ def _show_review(app, snapshot, config):
             edited_rows = st.data_editor(
                 _skills_table(profile),
                 num_rows="dynamic",
-                use_container_width=True,
+                width="stretch",
                 key=f"skills_{candidate_id}",
                 column_config={
                     "category": st.column_config.SelectboxColumn(
@@ -116,13 +116,13 @@ def _show_review(app, snapshot, config):
             if profile.projects:
                 st.dataframe(
                     pd.DataFrame([project.model_dump() for project in profile.projects]),
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                 )
 
     col_approve, col_reject = st.columns(2)
     with col_approve:
-        if st.button("Approve and continue", type="primary", use_container_width=True):
+        if st.button("Approve and continue", type="primary", width="stretch"):
             try:
                 job = _build_edited_job(state["job_profile"], edited_job_rows)
                 resume = {
@@ -138,7 +138,7 @@ def _show_review(app, snapshot, config):
             except Exception as exc:
                 st.error(f"Approval failed: {exc}")
     with col_reject:
-        if st.button("Reject and stop", use_container_width=True):
+        if st.button("Reject and stop", width="stretch"):
             st.session_state.workflow_result = app.invoke(
                 Command(resume={"approved": False}), config=config
             )
@@ -165,7 +165,7 @@ def _show_results(result):
                 "Overall score": row["score"],
             }
         )
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
     st.subheader("Candidate evidence and gaps")
     for candidate_id in [row["candidate_id"] for row in result["ranking"]]:
@@ -188,7 +188,7 @@ def _show_results(result):
                     st.write(f"- {question}")
 
     st.subheader("Agent trace")
-    st.dataframe(pd.DataFrame(result.get("trace", [])), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(result.get("trace", [])), width="stretch", hide_index=True)
     report = result.get("report", build_shortlist_report(list(result["matches"].values())))
     col_md, col_pdf = st.columns(2)
     with col_md:
@@ -197,7 +197,7 @@ def _show_results(result):
             data=report.encode("utf-8"),
             file_name="recruit-ai-shortlist.md",
             mime="text/markdown",
-            use_container_width=True,
+            width="stretch",
         )
     with col_pdf:
         try:
@@ -207,7 +207,7 @@ def _show_results(result):
                 data=pdf,
                 file_name="recruit-ai-shortlist.pdf",
                 mime="application/pdf",
-                use_container_width=True,
+                width="stretch",
             )
         except Exception as exc:
             st.warning(f"PDF generation is unavailable: {exc}")
