@@ -63,6 +63,45 @@ def build_candidate_report(match: CandidateMatch, gaps: list[RequirementGap] | N
     return "\n".join(lines)
 
 
+def markdown_to_pdf(markdown: str) -> bytes:
+    """Render a plain, black-and-white PDF from report Markdown using fpdf2."""
+    from fpdf import FPDF
+
+    pdf = FPDF(format="A4")
+    pdf.core_fonts_encoding = "cp1252"
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=9)
+    for raw_line in markdown.splitlines():
+        line = raw_line.strip()
+        if line.startswith("# "):
+            pdf.ln(2)
+            pdf.set_font("Helvetica", style="B", size=16)
+            text = line[2:]
+        elif line.startswith("## "):
+            pdf.ln(2)
+            pdf.set_font("Helvetica", style="B", size=12)
+            text = line[3:]
+        elif line.startswith("### "):
+            pdf.ln(1)
+            pdf.set_font("Helvetica", style="B", size=10)
+            text = line[4:]
+        else:
+            pdf.set_font("Helvetica", size=9)
+            text = line
+            if text.startswith("> "):
+                text = "  " + text[2:]
+            text = text.replace("**", "").replace("`", "")
+        # Core Helvetica uses a limited encoding; replace unsupported glyphs rather than fail.
+        text = text.encode("cp1252", errors="replace").decode("cp1252")
+        if text:
+            pdf.multi_cell(0, 5, text)
+        else:
+            pdf.ln(3)
+    output = pdf.output()
+    return bytes(output)
+
+
 def build_shortlist_report(matches: list[CandidateMatch]) -> str:
     table = comparison_table(matches)
     ranking = rank_candidates(matches)

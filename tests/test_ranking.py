@@ -7,7 +7,7 @@ from recruit.anonymization import anonymize_candidate  # noqa: E402
 from recruit.gaps import analyze_gaps  # noqa: E402
 from recruit.matching import CandidateMatch, MatchAssessment, RequirementMatch  # noqa: E402
 from recruit.ranking import comparison_table, rank_candidates  # noqa: E402
-from recruit.reporting import build_candidate_report, build_shortlist_report  # noqa: E402
+from recruit.reporting import build_candidate_report, build_shortlist_report, markdown_to_pdf  # noqa: E402
 from recruit.schemas import CandidateProfile, JobRequirement, Project  # noqa: E402
 
 
@@ -95,3 +95,8 @@ def test_not_met_report_states_absence_is_not_proof_of_no_ability():
     report = build_candidate_report(_match("Candidate A", 0, verdict="not_met"))
     assert "No supporting quote retrieved" in report
     assert "not proof that a candidate lacks a skill" in report
+
+
+def test_markdown_report_exports_as_pdf():
+    data = markdown_to_pdf("# Shortlist\n\nCandidate A — score 80\n")
+    assert data.startswith(b"%PDF-")
