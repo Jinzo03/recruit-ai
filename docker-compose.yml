@@ -1,0 +1,11 @@
+services:
+  recruit-ai:
+    build: .
+    container_name: recruit-ai
+    env_file:
+      - .env
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./chroma_db:/app/chroma_db
+    restart: unless-stopped
