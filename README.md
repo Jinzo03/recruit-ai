@@ -174,12 +174,29 @@ The helper blanks extracted name/email fields and redacts common email, phone, a
 
 Add screenshots from a synthetic-data run. Remove personal data and API keys first.
 
-| Stage | Screenshot path/link |
-| --- | --- |
-| Upload job offer and multiple CVs | _Add screenshot_ |
-| Review extracted requirements and skills | _Add screenshot_ |
-| Ranked shortlist with evidence and gaps | _Add screenshot_ |
-| Agent trace and report downloads | _Add screenshot_ |
+### Upload job offer and multiple CVs
+
+The upload screen accepts one job offer and multiple candidate CVs in a single run.
+
+![Recruit AI upload screen with one job offer and three candidate CVs](docs/screenshots/upload-multiple-cvs.jpg)
+
+### Review extracted information
+
+Review and edit the extracted requirements and candidate profiles before approving the matching stage.
+
+![Human review screen showing extracted job requirements and candidate profile](docs/screenshots/review-extracted-information.jpg)
+
+### Ranked shortlist
+
+The shortlist compares requirement verdicts and scores across candidates; candidate detail panels contain evidence and gaps.
+
+![Shortlist results for multiple candidates](docs/screenshots/shortlist-results.jpg)
+
+### Agent trace and report downloads
+
+The trace shows the duration of each workflow stage. Markdown export is available; the screenshot also records the PDF warning observed in that run.
+
+![Agent trace, Markdown report download, and PDF export warning](docs/screenshots/agent-trace-and-report.jpg)
 
 
 ## Repository layout
