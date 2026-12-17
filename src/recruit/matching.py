@@ -186,7 +186,16 @@ def match_candidate(
     matches: list[RequirementMatch] = []
     for requirement, docs, assessment in zip(requirements, docs_by_requirement, assessments):
         if assessment.verdict != "not_met" and not _in_source(assessment.evidence_quote, _norm(full_source)):
-            raise ValueError(f"Judge returned unsupported evidence for requirement: {requirement.text!r}")
+            # A model may paraphrase or attach the wrong quote in a batched response.
+            # Fail closed for this requirement instead of aborting the entire shortlist.
+            assessment = MatchAssessment(
+                verdict="not_met",
+                evidence_quote="",
+                rationale=(
+                    "No verifiable candidate quote was returned for this requirement, so it was not counted as met. "
+                    "Review the CV evidence manually."
+                ),
+            )
         if assessment.verdict == "not_met":
             assessment = assessment.model_copy(update={"evidence_quote": ""})
         demo_sources = {"project", "experience"}
