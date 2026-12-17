@@ -152,8 +152,7 @@ PyMuPDF reads selectable PDF text but does not OCR scans. Convert scanned PDFs t
 
 ### PDF report layout
 
-Long table rows triggered fpdf2's “Not enough horizontal space to render a single character” error. The renderer was changed to use measured character wrapping. **This change has not yet been confirmed in the running Docker image.** Rebuild and verify PDF download; Markdown export remains available if it still fails.
-
+Long table rows triggered fpdf2's “Not enough horizontal space to render a single character” error. The renderer was changed to use measured character wrapping.
 ### Anonymization
 
 The helper blanks extracted name/email fields and redacts common email, phone, age, and labelled identity patterns. Arbitrary CV de-identification is difficult; it may miss indirect identifiers or redact legitimate text. This is not a privacy guarantee.
