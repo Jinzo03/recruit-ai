@@ -4,11 +4,11 @@
 
 ## Demo video
 
-> **Demo video:** _Add the demonstration video link here._
->
-> Suggested walkthrough: upload a job offer and several synthetic CVs, review extracted data, approve matching, then show the shortlist, evidence, gaps, trace, and report downloads.
 
----
+
+https://github.com/user-attachments/assets/d68a336e-1bd6-4300-b10a-0d50ea7680d9
+
+
 
 ## 1. Project description and objectives
 
@@ -181,7 +181,6 @@ Add screenshots from a synthetic-data run. Remove personal data and API keys fir
 | Ranked shortlist with evidence and gaps | _Add screenshot_ |
 | Agent trace and report downloads | _Add screenshot_ |
 
-Demo video link: _Add link here._
 
 ## Repository layout
 
