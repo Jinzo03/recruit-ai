@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import textwrap
-
 from .gaps import RequirementGap, analyze_gaps
 from .matching import CandidateMatch
 from .ranking import comparison_table, rank_candidates
@@ -97,28 +95,9 @@ def markdown_to_pdf(markdown: str) -> bytes:
         # Core Helvetica uses a limited encoding; replace unsupported glyphs rather than fail.
         text = text.encode("cp1252", errors="replace").decode("cp1252")
         if text:
-            # fpdf2 raises when a long unbroken token (often a Markdown table cell,
-            # URL, or generated identifier) is wider than the page. Break such tokens
-            # into printable-width chunks before handing them to multi_cell.
-            available_width = pdf.w - pdf.l_margin - pdf.r_margin
-            wrapped_lines = []
-            for paragraph in text.splitlines() or [text]:
-                wrapped_lines.extend(
-                    textwrap.wrap(
-                        paragraph,
-                        width=100,
-                        break_long_words=True,
-                        break_on_hyphens=True,
-                        replace_whitespace=True,
-                        drop_whitespace=True,
-                    ) or [""]
-                )
-            for wrapped_line in wrapped_lines:
-                # Character wrapping is deliberately conservative for core Helvetica;
-                # if a glyph is still too wide, shrink this line to fit.
-                while wrapped_line and pdf.get_string_width(wrapped_line) > available_width:
-                    wrapped_line = wrapped_line[:-1]
-                pdf.multi_cell(0, 5, wrapped_line)
+            # Word wrapping alone fails on wide Markdown table rows and long tokens.
+            # fpdf2's character mode wraps by measured glyph width and keeps all text.
+            pdf.multi_cell(0, 5, text, wrapmode="CHAR")
         else:
             pdf.ln(3)
     output = pdf.output()
