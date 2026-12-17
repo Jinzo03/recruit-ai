@@ -172,8 +172,6 @@ The helper blanks extracted name/email fields and redacts common email, phone, a
 
 ## 7. Screenshots and demonstration
 
-Add screenshots from a synthetic-data run. Remove personal data and API keys first.
-
 ### Upload job offer and multiple CVs
 
 The upload screen accepts one job offer and multiple candidate CVs in a single run.
